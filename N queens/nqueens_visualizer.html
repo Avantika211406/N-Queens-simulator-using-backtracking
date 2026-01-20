@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>N-Queens Backtracking Visualizer – Web</title>
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: "Georgia", serif;
+    background: radial-gradient(circle at top, #5a3b22 0, #2b1b0f 45%, #140b06 100%);
+    color: #f5e2c4;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+}
+.app-container {
+    background: rgba(20, 11, 6, 0.96);
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+    border: 2px solid #c49b3e;
+    padding: 16px 20px 20px 20px;
+    max-width: 1100px;
+    width: 100%;
+}
+.app-title {
+    text-align: center;
+    font-size: 20px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+.app-subtitle {
+    text-align: center;
+    font-size: 12px;
+    color: #d8c29a;
+    margin-bottom: 16px;
+}
+.top-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+.label-text {
+    font-size: 13px;
+}
+.input-n {
+    width: 60px;
+    padding: 6px;
+    border-radius: 6px;
+    border: none;
+    text-align: center;
+    background: #f8ecd5;
+    color: #3b2615;
+    outline: none;
+}
+.btn {
+    background: #c49b3e;
+    color: #1f1308;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    box-shadow: 0 3px 0 #8f6f2c;
+}
+.btn:hover:not(.btn-disabled) {
+    background: #e0b94a;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 #8f6f2c;
+}
+.btn:active:not(.btn-disabled) {
+    transform: translateY(0);
+    box-shadow: 0 2px 0 #8f6f2c;
+}
+.btn-disabled {
+    opacity: 0.45;
+    cursor: default;
+    box-shadow: 0 0 0 transparent;
+}
+.speed-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    gap: 6px;
+}
+.speed-bar label {
+    font-size: 12px;
+}
+.speed-range {
+    width: 180px;
+    accent-color: #c49b3e;
+}
+.main-content {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 10px;
+}
+.side-panel {
+    background: #3b2615;
+    border-radius: 10px;
+    border: 2px solid #5a3b22;
+    padding: 8px;
+    width: 33%;
+    display: flex;
+    flex-direction: column;
+}
+.side-title {
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    text-align: center;
+}
+.trace-log {
+    flex: 1;
+    background: #f8ecd5;
+    border-radius: 6px;
+    padding: 6px;
+    overflow-y: auto;
+    font-family: "Consolas", monospace;
+    font-size: 11px;
+    color: #3b2615;
+    border: 1px solid #c49b3e;
+}
+.trace-line {
+    margin-bottom: 2px;
+    white-space: nowrap;
+}
+.board-panel {
+    flex: 1;
+    background: #2b1b0f;
+    border-radius: 12px;
+    border: 3px solid #c49b3e;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.board-container {
+    width: 520px;
+    height: 520px;
+    max-width: 100%;
+    max-height: 520px;
+    aspect-ratio: 1/1;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 2px #5a3b22;
+}
+.board-grid {
+    width: 100%;
+    height: 100%;
+    display: grid;
+}
+.cell {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 34px;
+    font-family: "Times New Roman", serif;
+    font-weight: bold;
+    user-select: none;
+}
+.cell-light {
+    background: #f0d9b5;
+}
+.cell-dark {
+    background: #b58863;
+}
+.cell-border {
+    box-shadow: inset 0 0 0 3px #2ecc71;
+}
+.cell-border-remove {
+    box-shadow: inset 0 0 0 3px #e74c3c;
+}
+.cell-border-solution {
+    box-shadow: inset 0 0 0 3px #3498db;
+}
+.cell-border-user {
+    box-shadow: inset 0 0 0 3px #f1c40f;
+}
+.cell-border-user-bad {
+    box-shadow: inset 0 0 0 3px #e74c3c;
+}
+.info-bar {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+.status-label {
+    text-align: center;
+    font-size: 12px;
+    font-style: italic;
+    color: #d8c29a;
+    margin-bottom: 4px;
+}
+.footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: #9b7b4a;
+}
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 50;
+}
+.modal {
+    background: #2b1b0f;
+    border-radius: 14px;
+    border: 2px solid #c49b3e;
+    padding: 14px 16px 16px 16px;
+    min-width: 280px;
+    max-width: 90vw;
+}
+.modal-header {
+    text-align: center;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+.modal-board {
+    margin: 8px auto;
+    width: 360px;
+    max-width: 80vw;
+    aspect-ratio: 1/1;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 2px #5a3b22;
+}
+.modal-grid {
+    width: 100%;
+    height: 100%;
+    display: grid;
+}
+.modal-info {
+    text-align: center;
+    font-size: 12px;
+    margin-top: 2px;
+}
+.modal-btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+@media (max-width: 900px) {
+    .main-content {
+        flex-direction: column;
+    }
+    .side-panel {
+        width: 100%;
+        order: 2;
+    }
+    .board-panel {
+        order: 1;
+    }
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+    <div class="app-title">N-Queens Backtracking Visualizer</div>
+    <div class="app-subtitle">Royal Chess Theme • Animated Backtracking • Solution Gallery • Challenge Mode</div>
+
+    <div class="top-bar">
+        <span class="label-text">N:</span>
+        <input id="inputN" class="input-n" type="number" min="1" value="8">
+        <button id="btnStart" class="btn">Start</button>
+        <button id="btnNext" class="btn btn-disabled">Next Step</button>
+        <button id="btnPlay" class="btn btn-disabled">Play</button>
+        <button id="btnReset" class="btn btn-disabled">Reset</button>
+        <button id="btnGallery" class="btn btn-disabled">View Solutions</button>
+        <button id="btnChallenge" class="btn">Challenge Mode</button>
+    </div>
+
+    <div class="speed-bar">
+        <label for="speedRange">Speed (ms):</label>
+        <input id="speedRange" class="speed-range" type="range" min="50" max="1000" value="300">
+    </div>
+
+    <div class="main-content">
+        <div class="side-panel">
+            <div class="side-title">Recursion Trace</div>
+            <div id="traceLog" class="trace-log"></div>
+        </div>
+        <div class="board-panel">
+            <div class="board-container">
+                <div id="boardGrid" class="board-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-bar">
+        <div id="labelSteps">Steps: 0</div>
+        <div id="labelSolutions">Solutions found: 0</div>
+    </div>
+    <div id="labelStatus" class="status-label">Status: Idle</div>
+    <div class="footer-note">Visualizer Mode: Start / Next Step / Play. Challenge Mode: click squares to beat the AI in placing all queens correctly.</div>
+</div>
+
+<div id="modalOverlay" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header">Solution Gallery</div>
+        <div class="modal-board">
+            <div id="modalGrid" class="modal-grid"></div>
+        </div>
+        <div id="modalIndex" class="modal-info">1 / 1</div>
+        <div class="modal-btn-row">
+            <button id="btnPrevSol" class="btn">Previous</button>
+            <button id="btnNextSol" class="btn">Next</button>
+            <button id="btnCloseModal" class="btn">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let n = 8;
+let board = [];
+let generator = null;
+let running = false;
+let stepCount = 0;
+let solutionCount = 0;
+let allSolutions = [];
+let highlightCell = null;
+let lastAction = null;
+let audioCtx = null;
+
+let mode = "visualize";
+let userBoard = [];
+let userMoves = 0;
+let userStartTime = null;
+let userLastCell = null;
+let userLastBad = false;
+let aiStats = null;
+
+const inputN = document.getElementById("inputN");
+const btnStart = document.getElementById("btnStart");
+const btnNext = document.getElementById("btnNext");
+const btnPlay = document.getElementById("btnPlay");
+const btnReset = document.getElementById("btnReset");
+const btnGallery = document.getElementById("btnGallery");
+const btnChallenge = document.getElementById("btnChallenge");
+const speedRange = document.getElementById("speedRange");
+const traceLog = document.getElementById("traceLog");
+const boardGrid = document.getElementById("boardGrid");
+const labelSteps = document.getElementById("labelSteps");
+const labelSolutions = document.getElementById("labelSolutions");
+const labelStatus = document.getElementById("labelStatus");
+const modalOverlay = document.getElementById("modalOverlay");
+const modalGrid = document.getElementById("modalGrid");
+const modalIndex = document.getElementById("modalIndex");
+const btnPrevSol = document.getElementById("btnPrevSol");
+const btnNextSol = document.getElementById("btnNextSol");
+const btnCloseModal = document.getElementById("btnCloseModal");
+
+let galleryIndex = 0;
+
+function initAudio() {
+    if (!audioCtx) {
+        try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {
+            audioCtx = null;
+        }
+    }
+}
+function playBeep(freq, duration) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration / 1000);
+}
+
+function isSafe(boardArr, row, col) {
+    for (let r = 0; r < boardArr.length; r++) {
+        if (r === row) continue;
+        const c = boardArr[r];
+        if (c === -1) continue;
+        if (c === col) return false;
+        if (Math.abs(c - col) === Math.abs(r - row)) return false;
+    }
+    return true;
+}
+
+function* nQueensSteps(nVal) {
+    let boardLocal = new Array(nVal).fill(-1);
+    let solCount = 0;
+    function* backtrack(row) {
+        if (row === nVal) {
+            solCount += 1;
+            yield { action: "solution", board: boardLocal.slice(), row: -1, col: -1, solCount };
+            return;
+        }
+        for (let col = 0; col < nVal; col++) {
+            boardLocal[row] = col;
+            if (isSafeForAlgo(boardLocal, row, col)) {
+                yield { action: "place", board: boardLocal.slice(), row, col, solCount };
+                yield* backtrack(row + 1);
+            }
+            boardLocal[row] = -1;
+            yield { action: "remove", board: boardLocal.slice(), row, col, solCount };
+        }
+    }
+    yield* backtrack(0);
+}
+function isSafeForAlgo(boardArr, row, col) {
+    for (let r = 0; r < row; r++) {
+        const c = boardArr[r];
+        if (c === col) return false;
+        if (Math.abs(c - col) === Math.abs(r - row)) return false;
+    }
+    return true;
+}
+
+function solveNQueensFast(nVal) {
+    let boardLocal = new Array(nVal).fill(-1);
+    let steps = 0;
+    let solution = null;
+    const startT = performance.now();
+    function backtrack(row) {
+        if (row === nVal) {
+            solution = boardLocal.slice();
+            return true;
+        }
+        for (let col = 0; col < nVal; col++) {
+            boardLocal[row] = col;
+            steps++;
+            if (isSafeForAlgo(boardLocal, row, col)) {
+                if (backtrack(row + 1)) return true;
+            }
+            boardLocal[row] = -1;
+        }
+        return false;
+    }
+    backtrack(0);
+    const timeMs = performance.now() - startT;
+    return { solution, steps, timeMs };
+}
+
+function setButtonEnabled(btn, enabled) {
+    if (enabled) {
+        btn.classList.remove("btn-disabled");
+        btn.disabled = false;
+    } else {
+        btn.classList.add("btn-disabled");
+        btn.disabled = true;
+    }
+}
+
+function resetState() {
+    running = false;
+    generator = null;
+    stepCount = 0;
+    solutionCount = 0;
+    allSolutions = [];
+    board = new Array(n).fill(-1);
+    highlightCell = null;
+    lastAction = null;
+    traceLog.innerHTML = "";
+    drawBoard();
+    updateLabels("Reset");
+    setButtonEnabled(btnNext, false);
+    setButtonEnabled(btnPlay, false);
+    setButtonEnabled(btnReset, false);
+    setButtonEnabled(btnGallery, false);
+    btnPlay.textContent = "Play";
+}
+
+function startVisualization() {
+    if (mode !== "visualize") return;
+    initAudio();
+    const val = parseInt(inputN.value, 10);
+    if (isNaN(val) || val <= 0) {
+        alert("Please enter a valid positive integer for N.");
+        return;
+    }
+    n = val;
+    generator = nQueensSteps(n);
+    running = false;
+    stepCount = 0;
+    solutionCount = 0;
+    allSolutions = [];
+    board = new Array(n).fill(-1);
+    highlightCell = null;
+    lastAction = null;
+    traceLog.innerHTML = "";
+    updateLabels("Started");
+    drawBoard();
+    setButtonEnabled(btnNext, true);
+    setButtonEnabled(btnPlay, true);
+    setButtonEnabled(btnReset, true);
+    setButtonEnabled(btnGallery, false);
+    btnPlay.textContent = "Play";
+}
+
+function appendTrace(text) {
+    const line = document.createElement("div");
+    line.className = "trace-line";
+    line.textContent = text;
+    traceLog.appendChild(line);
+    traceLog.scrollTop = traceLog.scrollHeight;
+}
+
+function nextStep() {
+    if (mode !== "visualize") return;
+    if (!generator) return;
+    const result = generator.next();
+    if (result.done) {
+        running = false;
+        generator = null;
+        updateLabels("Finished");
+        setButtonEnabled(btnPlay, false);
+        setButtonEnabled(btnNext, false);
+        if (allSolutions.length > 0) {
+            setButtonEnabled(btnGallery, true);
+        }
+        alert("All solutions explored. Total solutions: " + solutionCount);
+        return;
+    }
+    const { action, board: newBoard, row, col, solCount } = result.value;
+    stepCount += 1;
+    solutionCount = solCount;
+    board = newBoard.slice();
+    highlightCell = row >= 0 && col >= 0 ? { row, col } : null;
+    lastAction = action;
+    if (action === "place") {
+        playBeep(600, 60);
+        appendTrace("Place → Row " + row + ", Col " + col);
+    } else if (action === "remove") {
+        playBeep(300, 60);
+        appendTrace("Remove → Row " + row + ", Col " + col);
+    } else if (action === "solution") {
+        playBeep(900, 120);
+        allSolutions.push(board.slice());
+        appendTrace("Solution #" + solutionCount + " found");
+    }
+    drawBoard();
+    updateLabels(action);
+}
+
+function togglePlay() {
+    if (mode !== "visualize") return;
+    if (!generator) return;
+    running = !running;
+    if (running) {
+        btnPlay.textContent = "Pause";
+        autoStep();
+    } else {
+        btnPlay.textContent = "Play";
+    }
+}
+
+function autoStep() {
+    if (!running) return;
+    if (!generator) {
+        running = false;
+        btnPlay.textContent = "Play";
+        return;
+    }
+    nextStep();
+    if (running && generator) {
+        const delay = parseInt(speedRange.value, 10);
+        setTimeout(autoStep, delay);
+    }
+}
+
+function drawBoard() {
+    boardGrid.style.gridTemplateColumns = "repeat(" + n + ", 1fr)";
+    boardGrid.innerHTML = "";
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+            const cell = document.createElement("div");
+            cell.classList.add("cell");
+            const isLight = (r + c) % 2 === 0;
+            cell.classList.add(isLight ? "cell-light" : "cell-dark");
+            cell.dataset.row = String(r);
+            cell.dataset.col = String(c);
+            if (mode === "visualize") {
+                if (board[r] === c) {
+                    cell.textContent = "♕";
+                    cell.style.color = "#1f1308";
+                }
+                if (highlightCell && highlightCell.row === r && highlightCell.col === c) {
+                    if (lastAction === "place") {
+                        cell.classList.add("cell-border");
+                    } else if (lastAction === "remove") {
+                        cell.classList.add("cell-border-remove");
+                    } else if (lastAction === "solution") {
+                        cell.classList.add("cell-border-solution");
+                    }
+                }
+            } else if (mode === "challenge") {
+                if (userBoard[r] === c) {
+                    cell.textContent = "♕";
+                    cell.style.color = "#1f1308";
+                }
+                if (userLastCell && userLastCell.row === r && userLastCell.col === c) {
+                    if (userLastBad) {
+                        cell.classList.add("cell-border-user-bad");
+                    } else {
+                        cell.classList.add("cell-border-user");
+                    }
+                }
+            }
+            boardGrid.appendChild(cell);
+        }
+    }
+}
+
+function updateLabels(statusText) {
+    if (mode === "visualize") {
+        labelSteps.textContent = "Steps: " + stepCount;
+        labelSolutions.textContent = "Solutions found: " + solutionCount;
+    } else if (mode === "challenge") {
+        labelSteps.textContent = "Your moves: " + userMoves;
+        labelSolutions.textContent = "Queens placed: " + userBoard.filter(x => x !== -1).length + " / " + n;
+    }
+    labelStatus.textContent = "Status: " + statusText;
+}
+
+function openGallery() {
+    if (!allSolutions.length) return;
+    galleryIndex = 0;
+    renderModalSolution();
+    modalOverlay.style.display = "flex";
+}
+
+function closeGallery() {
+    modalOverlay.style.display = "none";
+}
+
+function renderModalSolution() {
+    const sol = allSolutions[galleryIndex];
+    modalGrid.style.gridTemplateColumns = "repeat(" + n + ", 1fr)";
+    modalGrid.innerHTML = "";
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+            const cell = document.createElement("div");
+            cell.classList.add("cell");
+            const isLight = (r + c) % 2 === 0;
+            cell.classList.add(isLight ? "cell-light" : "cell-dark");
+            if (sol[r] === c) {
+                cell.textContent = "♕";
+                cell.style.color = "#1f1308";
+            }
+            modalGrid.appendChild(cell);
+        }
+    }
+    modalIndex.textContent = (galleryIndex + 1) + " / " + allSolutions.length;
+}
+
+function enterChallengeMode() {
+    if (mode === "challenge") return;
+    initAudio();
+    const val = parseInt(inputN.value, 10);
+    if (isNaN(val) || val <= 0) {
+        alert("Please enter a valid positive integer for N.");
+        return;
+    }
+    n = val;
+    mode = "challenge";
+    running = false;
+    generator = null;
+    stepCount = 0;
+    solutionCount = 0;
+    allSolutions = [];
+    userBoard = new Array(n).fill(-1);
+    userMoves = 0;
+    userStartTime = performance.now();
+    userLastCell = null;
+    userLastBad = false;
+    traceLog.innerHTML = "";
+    aiStats = solveNQueensFast(n);
+    setButtonEnabled(btnStart, false);
+    setButtonEnabled(btnNext, false);
+    setButtonEnabled(btnPlay, false);
+    setButtonEnabled(btnReset, true);
+    setButtonEnabled(btnGallery, false);
+    btnPlay.textContent = "Play";
+    btnChallenge.textContent = "Exit Challenge";
+    drawBoard();
+    updateLabels("Challenge: Click squares to place queens. No two queens may attack each other.");
+}
+
+function exitChallengeMode() {
+    if (mode !== "challenge") return;
+    mode = "visualize";
+    running = false;
+    generator = null;
+    stepCount = 0;
+    solutionCount = 0;
+    allSolutions = [];
+    board = new Array(n).fill(-1);
+    highlightCell = null;
+    lastAction = null;
+    userBoard = [];
+    userLastCell = null;
+    userLastBad = false;
+    aiStats = null;
+    traceLog.innerHTML = "";
+    setButtonEnabled(btnStart, true);
+    setButtonEnabled(btnNext, false);
+    setButtonEnabled(btnPlay, false);
+    setButtonEnabled(btnReset, false);
+    setButtonEnabled(btnGallery, false);
+    btnChallenge.textContent = "Challenge Mode";
+    drawBoard();
+    updateLabels("Idle");
+}
+
+function handleBoardClick(e) {
+    if (mode !== "challenge") return;
+    const target = e.target.closest(".cell");
+    if (!target) return;
+    const row = parseInt(target.dataset.row, 10);
+    const col = parseInt(target.dataset.col, 10);
+    if (isNaN(row) || isNaN(col)) return;
+    userLastCell = { row, col };
+    let previousCol = userBoard[row];
+    if (previousCol === col) {
+        userBoard[row] = -1;
+        userMoves += 1;
+        userLastBad = false;
+        drawBoard();
+        updateLabels("Challenge: You removed a queen. Keep going.");
+        return;
+    }
+    const tempBoard = userBoard.slice();
+    tempBoard[row] = col;
+    if (!isSafe(tempBoard, row, col)) {
+        userLastBad = true;
+        playBeep(250, 80);
+        userMoves += 1;
+        drawBoard();
+        updateLabels("Challenge: Invalid move, queen would be attacked.");
+        return;
+    }
+    userBoard[row] = col;
+    userLastBad = false;
+    userMoves += 1;
+    playBeep(650, 80);
+    drawBoard();
+    const placed = userBoard.filter(x => x !== -1).length;
+    if (placed === n) {
+        const ok = isSolutionCorrect(userBoard);
+        if (ok) {
+            const userTime = (performance.now() - userStartTime) / 1000;
+            const aiTime = aiStats ? aiStats.timeMs / 1000 : 0;
+            const aiSteps = aiStats ? aiStats.steps : 0;
+            let resultMsg = "You completed a valid N-Queens solution!\n\n";
+            resultMsg += "Your time: " + userTime.toFixed(2) + " s\n";
+            resultMsg += "Your moves: " + userMoves + "\n\n";
+            if (aiStats) {
+                resultMsg += "AI time: " + aiTime.toFixed(4) + " s\n";
+                resultMsg += "AI steps (placements tried): " + aiSteps + "\n\n";
+                if (userMoves < aiSteps) {
+                    resultMsg += "Result: You beat the AI in number of moves! 🎉";
+                    labelStatus.textContent = "Status: You beat the AI! Amazing intuition.";
+                } else {
+                    resultMsg += "Result: AI explored fewer steps, but you solved it correctly. ♛";
+                    labelStatus.textContent = "Status: Challenge complete. You matched the AI solution.";
+                }
+            } else {
+                labelStatus.textContent = "Status: Challenge complete. Valid solution.";
+            }
+            alert(resultMsg);
+        } else {
+            playBeep(250, 120);
+            labelStatus.textContent = "Status: All rows filled but configuration is not safe.";
+        }
+    } else {
+        updateLabels("Challenge: Good move. Keep placing queens.");
+    }
+}
+
+function isSolutionCorrect(boardArr) {
+    for (let r = 0; r < n; r++) {
+        const c = boardArr[r];
+        if (c === -1) return false;
+        for (let r2 = r + 1; r2 < n; r2++) {
+            const c2 = boardArr[r2];
+            if (c2 === -1) return false;
+            if (c === c2) return false;
+            if (Math.abs(c - c2) === Math.abs(r - r2)) return false;
+        }
+    }
+    return true;
+}
+
+btnStart.addEventListener("click", startVisualization);
+btnReset.addEventListener("click", function() {
+    if (mode === "visualize") {
+        resetState();
+    } else {
+        exitChallengeMode();
+    }
+});
+btnNext.addEventListener("click", nextStep);
+btnPlay.addEventListener("click", togglePlay);
+btnGallery.addEventListener("click", openGallery);
+btnChallenge.addEventListener("click", function() {
+    if (mode === "visualize") {
+        enterChallengeMode();
+    } else {
+        exitChallengeMode();
+    }
+});
+btnCloseModal.addEventListener("click", closeGallery);
+btnPrevSol.addEventListener("click", function() {
+    if (!allSolutions.length) return;
+    galleryIndex = (galleryIndex - 1 + allSolutions.length) % allSolutions.length;
+    renderModalSolution();
+});
+btnNextSol.addEventListener("click", function() {
+    if (!allSolutions.length) return;
+    galleryIndex = (galleryIndex + 1) % allSolutions.length;
+    renderModalSolution();
+});
+modalOverlay.addEventListener("click", function(e) {
+    if (e.target === modalOverlay) {
+        closeGallery();
+    }
+});
+boardGrid.addEventListener("click", handleBoardClick);
+
+n = 8;
+board = new Array(n).fill(-1);
+drawBoard();
+updateLabels("Idle");
+</script>
+</body>
+</html>
